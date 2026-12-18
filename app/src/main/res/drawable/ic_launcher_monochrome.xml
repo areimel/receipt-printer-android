@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- One silhouette: the slip with the slot and text lines cut out (even-odd holes). -->
+    <path
+        android:fillColor="#000000"
+        android:fillType="evenOdd"
+        android:pathData="M30,26H78V80L75,84L72,80L69,84L66,80L63,84L60,80L57,84L54,80L51,84L48,80L45,84L42,80L39,84L36,80L33,84L30,80Z
+            M34,31H74V35H34Z
+            M37,42H71V46H37Z
+            M37,52H63V56H37Z
+            M37,62H69V66H37Z
+            M37,72H54V76H37Z" />
+</vector>
