@@ -151,14 +151,21 @@ class PhotoViewModel(app: Application, private val savedState: SavedStateHandle)
     }
 
     /** The camera file waiting for a result; its path survives process death in [savedState]. */
-    private fun pendingCameraFile(): File? = savedState.get<String>(CAMERA_PATH_KEY)?.let { File(it) }
+    /**
+     * The file the camera was asked to fill. Saved state can be seeded from the extras of an intent
+     * another app sent, so only a file name of our own making, inside our photos folder, is accepted.
+     */
+    private fun pendingCameraFile(): File? {
+        val name = savedState.get<Any?>(CAMERA_FILE_KEY) as? String ?: return null
+        return if (CAMERA_FILE_NAME.matches(name)) File(photosDir, name) else null
+    }
 
     /** A new empty file for the camera app to write into, as a content Uri. */
     fun newCameraUri(): Uri {
         photosDir.mkdirs()
         pendingCameraFile()?.delete()
         val file = File(photosDir, "camera-${System.nanoTime()}.jpg")
-        savedState[CAMERA_PATH_KEY] = file.absolutePath
+        savedState[CAMERA_FILE_KEY] = file.name
         val app = getApplication<ReceiptApp>()
         return FileProvider.getUriForFile(app, "${app.packageName}.files", file)
     }
@@ -166,7 +173,7 @@ class PhotoViewModel(app: Application, private val savedState: SavedStateHandle)
     /** Call with the camera's result: loads the photo, or tidies up when the user backed out. */
     fun cameraFinished(taken: Boolean) {
         val file = pendingCameraFile() ?: return
-        savedState.remove<String>(CAMERA_PATH_KEY)
+        savedState.remove<Any?>(CAMERA_FILE_KEY)
         if (!taken) {
             file.delete()
             return
@@ -189,7 +196,8 @@ class PhotoViewModel(app: Application, private val savedState: SavedStateHandle)
     fun setDither(mode: String) = _options.update { it.copy(dither = mode) }
 
     private companion object {
-        const val CAMERA_PATH_KEY = "cameraFile"
+        const val CAMERA_FILE_KEY = "cameraFile"
+        val CAMERA_FILE_NAME = Regex("""camera-\d+\.jpg""")
         const val DEBOUNCE_MS = 150L
         const val EMPTY_MESSAGE = "Choose a picture or take a photo."
         const val CANT_OPEN = "This picture can't be opened."
