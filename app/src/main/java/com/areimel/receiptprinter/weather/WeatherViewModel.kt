@@ -73,7 +73,7 @@ class WeatherViewModel(app: Application) : AndroidViewModel(app) {
             )
         }
         if (place == null) {
-            _state.update { it.copy(preview = PreviewState.Empty(NO_PLACE_MESSAGE)) }
+            _state.update { it.copy(preview = PreviewState.Empty(if (resolution.permissionGranted) NO_FIX_MESSAGE else NO_PLACE_MESSAGE)) }
             return
         }
         val preview = try {
@@ -87,5 +87,6 @@ class WeatherViewModel(app: Application) : AndroidViewModel(app) {
 
     private companion object {
         const val NO_PLACE_MESSAGE = "Allow location or set a city in Settings to see the weather."
+        const val NO_FIX_MESSAGE = "The phone has no location yet. Try again in a moment, or set a city in Settings."
     }
 }

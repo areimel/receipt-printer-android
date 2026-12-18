@@ -116,8 +116,18 @@ def test_weather_markdown_with_mock_client():
 
 
 def test_weather_error():
-    with pytest.raises(BridgeError, match="could not fetch"):
+    with pytest.raises(BridgeError, match="Could not fetch"):
         bridge.weather_markdown(0, 0, "x", client=client(lambda r: httpx.Response(500)))
+
+
+def test_no_network_gets_a_plain_message():
+    def offline(request):
+        raise httpx.ConnectError("[Errno 101] Network is unreachable")
+
+    with pytest.raises(BridgeError, match="^No internet connection"):
+        bridge.weather_markdown(0, 0, "x", client=client(offline))
+    with pytest.raises(BridgeError, match="^No internet connection"):
+        bridge.find_place("paris", client=client(offline))
 
 
 def test_find_place():

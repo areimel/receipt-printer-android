@@ -88,7 +88,7 @@ fun AppShell() {
             Scaffold(
                 topBar = {
                     TopAppBar(
-                        title = { Text("Receipt Printer", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        title = { Text("Receipts", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         actions = {
                             PrinterChip(onClick = sheet::show)
                             IconButton(onClick = { settingsOpen = true }) {

@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -19,12 +20,13 @@ class BlePrintJobTest {
         connect: suspend (Int) -> GattPort,
         packets: List<ByteArray> = listOf(row(1), row(2), FEED),
         statuses: MutableList<LinkStatus> = mutableListOf(),
+        isCancelled: () -> Boolean = { false },
     ) = runBlePrint(
         connect = connect,
         constants = testConstants(),
         timing = PacketTiming(),
         packets = packets,
-        isCancelled = { false },
+        isCancelled = isCancelled,
         onStatus = { statuses += it },
     )
 
@@ -107,5 +109,57 @@ class BlePrintJobTest {
 
         assertEquals(1, attempts)
         assertTrue(job.isCancelled)
+    }
+
+    @Test
+    fun cancelBeforeConnectingReturnsFalseWithoutOpeningAPort() = runTest {
+        var attempts = 0
+
+        val ok = print(connect = { attempts++; FakeGattPort() }, isCancelled = { true })
+
+        assertFalse(ok)
+        assertEquals(0, attempts)
+        assertEquals(0L, testScheduler.currentTime)
+    }
+
+    @Test
+    fun cancelDuringBackoffReturnsFalsePromptlyAndStopsRetrying() = runTest {
+        var attempts = 0
+        var cancelled = false
+
+        val job = async {
+            print(connect = { attempts++; throw PrinterException("no") }, isCancelled = { cancelled })
+        }
+        advanceTimeBy(1_000)
+        cancelled = true
+        advanceUntilIdle()
+
+        assertFalse(job.await())
+        assertEquals(1, attempts)
+        assertTrue(testScheduler.currentTime <= 1_100L)
+    }
+
+    @Test
+    fun cancelWhileAttemptFailsIsNotAnError() = runTest {
+        var cancelled = false
+
+        val ok = print(
+            connect = { cancelled = true; throw IllegalStateException("status 133") },
+            isCancelled = { cancelled },
+        )
+
+        assertFalse(ok)
+    }
+
+    @Test
+    fun cancelRightAfterConnectSendsNothingAndClosesThePort() = runTest {
+        val port = FakeGattPort()
+        var cancelled = false
+
+        val ok = print(connect = { cancelled = true; port }, isCancelled = { cancelled })
+
+        assertFalse(ok)
+        assertTrue(port.writes.isEmpty())
+        assertEquals(1, port.closeCount)
     }
 }

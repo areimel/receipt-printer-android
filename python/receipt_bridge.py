@@ -7,6 +7,7 @@ import io
 from dataclasses import dataclass
 from pathlib import Path
 
+import httpx
 import yaml
 
 from receipt_printer.core import images, protocol
@@ -31,6 +32,11 @@ class Rendered:
     scanlines: int  # raster-row packets, for progress
 
 
+def _sentence(message: str) -> str:
+    """Engine messages start lower-case, for use after a prefix; shown alone they need a capital."""
+    return message[:1].upper() + message[1:]
+
+
 def _bridged(func):
     """Translate any failure into a BridgeError (original kept as __cause__)."""
     @functools.wraps(func)
@@ -42,8 +48,12 @@ def _bridged(func):
         except DesignError as exc:
             where = f"Line {exc.line}: " if exc.line is not None else ""
             raise BridgeError(f"{where}{exc.message}") from exc
-        except (ForecastError, geocode.GeocodeError, images.ImageLoadError) as exc:
-            raise BridgeError(str(exc)) from exc
+        except (ForecastError, geocode.GeocodeError) as exc:
+            if isinstance(exc.__cause__, httpx.TransportError):
+                raise BridgeError("No internet connection. Check the network and try again.") from exc
+            raise BridgeError(_sentence(str(exc))) from exc
+        except images.ImageLoadError as exc:
+            raise BridgeError(_sentence(str(exc))) from exc
         except FileNotFoundError as exc:
             raise BridgeError("That file could not be found.") from exc
         except ValueError as exc:

@@ -45,14 +45,14 @@ class ChaquopyReceiptEngineTest {
     }
 
     @Test
-    fun rendersADesign() = runBlocking {
+    fun rendersADesign(): Unit = runBlocking {
         val r = engine.renderMarkdown(design)
         assertDecodes(r)
         assertTrue(r.height > 300)
     }
 
     @Test
-    fun badDesignGivesReadableError() = runBlocking {
+    fun badDesignGivesReadableError(): Unit = runBlocking {
         try {
             engine.renderMarkdown("hi\n\n!text(size=999): x\n")
             fail("expected EngineException")
@@ -63,7 +63,7 @@ class ChaquopyReceiptEngineTest {
     }
 
     @Test
-    fun rendersAPhotoWithEveryDitherMode() = runBlocking {
+    fun rendersAPhotoWithEveryDitherMode(): Unit = runBlocking {
         val dir = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
         val file = File(dir, "engine-test-photo.png")
         val bmp = Bitmap.createBitmap(100, 60, Bitmap.Config.ARGB_8888)
@@ -81,13 +81,13 @@ class ChaquopyReceiptEngineTest {
     }
 
     @Test
-    fun todoMarkdown() = runBlocking {
+    fun todoMarkdown(): Unit = runBlocking {
         assertNotNull(engine.todoMarkdown("- [ ] milk"))
         assertNull(engine.todoMarkdown(""))
     }
 
     @Test
-    fun protocolConstants() = runBlocking {
+    fun protocolConstants(): Unit = runBlocking {
         val c = engine.protocolConstants()
         assertEquals(9, c.bufferFull.size)
         assertEquals(9, c.bufferReady.size)

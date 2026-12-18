@@ -167,12 +167,24 @@ class PacketSenderTest {
     }
 
     @Test
-    fun cancelBeforeTheFirstPacketOnlyFeeds() = runTest {
+    fun cancelBeforeTheFirstScanlineSendsNothingNotEvenTheFeed() = runTest {
         val port = port()
 
-        assertFalse(sender(port).sendAll(listOf(row(1)), isCancelled = { true }))
+        assertFalse(sender(port).sendAll(listOf(other(1), row(1)), isCancelled = { true }))
 
-        assertArrayEquals(FEED, port.bytes())
+        assertTrue(port.writes.isEmpty())
+        assertEquals(0L, testScheduler.currentTime)
+    }
+
+    @Test
+    fun cancelAfterOnlyNonRasterPacketsDoesNotFeed() = runTest {
+        val port = port(maxWrite = 6)
+        var cancelled = false
+        port.afterWrite = { _, _ -> cancelled = true }
+
+        assertFalse(sender(port).sendAll(listOf(other(1), row(1)), isCancelled = { cancelled }))
+
+        assertArrayEquals(other(1), port.bytes())
     }
 
     @Test

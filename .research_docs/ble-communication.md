@@ -12,8 +12,8 @@ The X6h communicates over Bluetooth Low Energy (BLE) using GATT services.
 
 ## Device Discovery
 
-- Device advertises as `X6h-XXXX` (4-character suffix, e.g., `X6h-0B5C`)
-- Our unit: **X6h-0B5C** at address **AA:BB:CC:DD:EE:FF**
+- Device advertises as `X6h-XXXX` (4-character suffix, e.g., `X6h-XXXX`)
+- Our unit: **X6h-XXXX** at address **AA:BB:CC:DD:EE:FF**
 - Scan using `bleak.BleakScanner.discover()`, filter by name prefix `X6h`
 
 ## Data Transfer

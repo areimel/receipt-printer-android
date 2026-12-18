@@ -46,7 +46,7 @@ Non-goals: Markdown design editor, design library, print queue, server mode, iOS
 ## Design
 
 ```
-┌ Receipt Printer ───── [● X6h-0B5C ▾] [⚙] ┐   printer chip opens the printer sheet
+┌ Receipt Printer ───── [● X6h-XXXX ▾] [⚙] ┐   printer chip opens the printer sheet
 │  ┌──────────── paper preview ──────────┐ │   (scan, pick, Demo printer, status)
 │  │   exact 384px bitmap from engine    │ │
 │  └─────────────────────────────────────┘ │

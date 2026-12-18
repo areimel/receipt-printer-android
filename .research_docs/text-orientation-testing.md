@@ -1,6 +1,6 @@
 # Text Orientation Testing
 
-This log records physical orientation tests for the X6h-0B5C and the conclusions that affect raster encoding.
+This log records physical orientation tests for the X6h-XXXX and the conclusions that affect raster encoding.
 
 ## Test 1 — 2026-09-20
 

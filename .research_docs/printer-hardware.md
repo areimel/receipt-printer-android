@@ -3,7 +3,7 @@
 ## Product Info
 
 - **Amazon ASIN:** B0CL6ND8C8
-- **Device name:** X6h-0B5C (our unit)
+- **Device name:** X6h-XXXX (our unit)
 - **BLE address:** AA:BB:CC:DD:EE:FF
 - **Category:** Mini BLE thermal printer ("cat printer" family)
 - **Paper width:** 58mm roll
@@ -51,7 +51,7 @@ Higher energy increases printhead heat. The speed divisor is the dominant darkne
 - **Normal default:** speed 16, energy 24000
 - **Dark/slow:** speed 32, energy 48000
 
-The speed 16 and energy 24000 defaults were confirmed on X6h-0B5C during the second orientation test on 2026-09-21.
+The speed 16 and energy 24000 defaults were confirmed on X6h-XXXX during the second orientation test on 2026-09-21.
 
 ## Bluetooth Configuration
 

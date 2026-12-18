@@ -12,6 +12,14 @@ An Android app that prints the current weather, your to-do lists and pictures on
 - **Preview:** every screen shows the exact bitmap that will be printed.
 - **Demo printer:** a simulated printer that runs the whole print flow without hardware.
 
+## Screenshots
+
+| Weather | To-do | Photo |
+|---|---|---|
+| ![Weather slip preview](docs/screenshots/weather.png) | ![To-do list printing to the Demo printer](docs/screenshots/todo.png) | ![Dithered photo preview](docs/screenshots/photo.png) |
+
+Taken in the Android emulator with the Demo printer.
+
 ## How it works
 
 The screens and Bluetooth code are Kotlin with Jetpack Compose. The print engine is Python 3.12, the same engine as the author's desktop project, run inside the app with [Chaquopy](https://chaquo.com/chaquopy/). The engine turns Markdown, photos and slips into 1-bit bitmaps and printer packets.
@@ -67,6 +75,8 @@ The Gradle build needs to know where the Android SDK is. Set `ANDROID_HOME`, or 
 Progress, Cancel and the Done state all work. The Demo printer prints nothing. It shows the app's flow, not that a real printer works.
 
 ## Use a real printer
+
+Keep the app open and on screen until a print finishes. Printing in the background is not built yet, and Android may pause the app if you switch away.
 
 1. Charge the X6h, load 58 mm thermal paper and switch it on.
 2. Do **not** pair the printer in Android's Bluetooth settings. The app finds it itself.

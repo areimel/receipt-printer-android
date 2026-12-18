@@ -8,7 +8,11 @@ import com.areimel.receiptprinter.printer.LinkStatus
 import com.areimel.receiptprinter.printer.PrinterDevice
 import com.areimel.receiptprinter.printer.PrinterException
 import com.areimel.receiptprinter.printer.PrinterLink
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -30,8 +34,9 @@ class X6hBleLink(
         onStatus: (LinkStatus) -> Unit,
     ): Boolean {
         onStatus(LinkStatus.Connecting)
+        if (isCancelled()) return false
         val adapter = BlePermissions.requireAdapter(appContext)
-        val target = findDevice(adapter)
+        val target = findDevice(adapter, isCancelled) ?: return false
         return runBlePrint(
             connect = { AndroidGattPort.open(appContext, target) },
             constants = constants,
@@ -43,19 +48,28 @@ class X6hBleLink(
     }
 
     /**
-     * Scans up to [FIND_TIMEOUT_MS] for the chosen address. If the scan does not see it (scans
+     * Scans up to [FIND_TIMEOUT_MS] (or until cancelled, then null) for the chosen address. If the scan does not see it (scans
      * can be throttled by Android), the connect is still tried: its retries give the final word.
      */
-    private suspend fun findDevice(adapter: BluetoothAdapter): BluetoothDevice {
+    private suspend fun findDevice(adapter: BluetoothAdapter, isCancelled: () -> Boolean): BluetoothDevice? {
         val address = device.address.uppercase()
         if (!BluetoothAdapter.checkBluetoothAddress(address)) throw PrinterException(BleText.BAD_ADDRESS)
         try {
             withTimeoutOrNull(FIND_TIMEOUT_MS) {
-                BleScanner(appContext).scan().first { it.address.equals(address, ignoreCase = true) }
+                val found: Flow<PrinterDevice?> = BleScanner(appContext).scan()
+                val ticks: Flow<PrinterDevice?> = flow {
+                    while (true) {
+                        delay(CANCEL_POLL_MS)
+                        emit(null)
+                    }
+                }
+                // Ends on the printer, or on the first tick after a cancel.
+                merge(found, ticks).first { it?.address.equals(address, ignoreCase = true) || isCancelled() }
             }
         } catch (e: PrinterException) {
             // A failed scan (throttled, Location off on old Android) is not fatal: try connecting.
         }
+        if (isCancelled()) return null
         return adapter.getRemoteDevice(address)
     }
 

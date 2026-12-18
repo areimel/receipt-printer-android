@@ -61,7 +61,7 @@ class PacketSender(
 
     /**
      * Sends [packets] in order. Returns true when all were sent, false when [isCancelled] turned
-     * true (the cancel feed packet is then sent). [onProgress] gets the fraction of raster rows
+     * true (the cancel feed packet is then sent, but only if a raster row already went out). [onProgress] gets the fraction of raster rows
      * sent, 0 to 1, after each one. Throws [PrinterException] when the printer is lost or its
      * buffer stays full. If the coroutine itself is cancelled, the current packet is finished and
      * the paper fed out (best effort) before the cancellation goes on.
@@ -77,8 +77,10 @@ class PacketSender(
             var sent = 0
             for (packet in packets) {
                 if (isCancelled()) {
-                    sendPacket(constants.cancelFeedPacket)
-                    delay(timing.settleDelayMs)
+                    if (sent > 0) {
+                        sendPacket(constants.cancelFeedPacket)
+                        delay(timing.settleDelayMs)
+                    }
                     return false
                 }
                 val scanline = isScanline(packet)

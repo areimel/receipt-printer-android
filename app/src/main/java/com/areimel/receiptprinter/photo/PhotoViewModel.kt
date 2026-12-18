@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.areimel.receiptprinter.ReceiptApp
 import com.areimel.receiptprinter.engine.EngineException
@@ -27,7 +28,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 
-class PhotoViewModel(app: Application) : AndroidViewModel(app) {
+class PhotoViewModel(app: Application, private val savedState: SavedStateHandle) : AndroidViewModel(app) {
     private val container = getApplication<ReceiptApp>().container
     private val photosDir = File(app.cacheDir, "photos")
 
@@ -50,7 +51,6 @@ class PhotoViewModel(app: Application) : AndroidViewModel(app) {
     private var loadJob: Job? = null
     private var shownId: Long? = null
     private var nextId = 0L
-    private var cameraFile: File? = null
 
     init {
         viewModelScope.launch {
@@ -150,29 +150,31 @@ class PhotoViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** The camera file waiting for a result; its path survives process death in [savedState]. */
+    private fun pendingCameraFile(): File? = savedState.get<String>(CAMERA_PATH_KEY)?.let { File(it) }
+
     /** A new empty file for the camera app to write into, as a content Uri. */
     fun newCameraUri(): Uri {
         photosDir.mkdirs()
-        cameraFile?.delete()
+        pendingCameraFile()?.delete()
         val file = File(photosDir, "camera-${System.nanoTime()}.jpg")
-        cameraFile = file
+        savedState[CAMERA_PATH_KEY] = file.absolutePath
         val app = getApplication<ReceiptApp>()
         return FileProvider.getUriForFile(app, "${app.packageName}.files", file)
     }
 
     /** Call with the camera's result: loads the photo, or tidies up when the user backed out. */
     fun cameraFinished(taken: Boolean) {
-        val file = cameraFile ?: return
+        val file = pendingCameraFile() ?: return
+        savedState.remove<String>(CAMERA_PATH_KEY)
         if (!taken) {
             file.delete()
-            cameraFile = null
             return
         }
         loadPicture(Uri.fromFile(file))
         viewModelScope.launch {
             loadJob?.join()
             file.delete()
-            if (cameraFile == file) cameraFile = null
         }
     }
 
@@ -187,6 +189,7 @@ class PhotoViewModel(app: Application) : AndroidViewModel(app) {
     fun setDither(mode: String) = _options.update { it.copy(dither = mode) }
 
     private companion object {
+        const val CAMERA_PATH_KEY = "cameraFile"
         const val DEBOUNCE_MS = 150L
         const val EMPTY_MESSAGE = "Choose a picture or take a photo."
         const val CANT_OPEN = "This picture can't be opened."
