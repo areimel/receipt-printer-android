@@ -1,0 +1,11 @@
+Bundled font sources
+====================
+
+DejaVu Sans, Serif, and Sans Mono 2.37
+https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.zip
+Archive SHA-256: 7576310b219e04159d35ff61dd4a4ec4cdba4f35c00e002a136f00e96a908b0a
+License: LICENSE-DejaVu.txt
+
+Tiny5 regular, bold, italic, and bold italic
+https://github.com/Gissio/font_Tiny5/tree/acb2dafa467570e5dccaeedbbffd2ae014de2977/fonts/ttf
+License: LICENSE-Tiny5.txt

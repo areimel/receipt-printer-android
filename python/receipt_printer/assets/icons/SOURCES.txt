@@ -1,0 +1,14 @@
+Bundled icon sources
+====================
+
+Weather Icons (weathericons-regular.ttf)
+https://github.com/erikflowers/weather-icons/blob/master/font/weathericons-regular-webfont.ttf
+File SHA-256: 176bda6661f213dde47c2114d76e476ec8ca9aae07dd54f9550d2d28fe02b4fd
+Copyright Erik Flowers; icon designs by Lukas Bischoff.
+License: LICENSE-WeatherIcons.txt (SIL Open Font License 1.1)
+
+weathericons.json
+Icon name to codepoint, generated from css/weather-icons.css in the same repository
+(header says Weather Icons 2.0.10). The "wi-" prefix is dropped. The API alias groups
+(owm-*, wmo4680-*, yahoo-*, forecast-io-*, wu-*) and moon-0 to moon-27 are left out;
+moon-alt-* and the other moon names are kept.
